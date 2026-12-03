@@ -99,7 +99,7 @@ dialog::backdrop{background:rgba(5,12,28,.55)}
 <div id="tApp" hidden>
 <header>
   <div class="brand"><svg class="logo"><use href="#marca"/></svg><div><h1>Ambienta-Polo</h1><small id="contaNome">Acompanhamento de alunos ingressantes</small></div></div>
-  <div class="user"><div><b id="user">…</b><span id="role"></span></div><button class="swap" id="sair" title="Sair do sistema">Sair</button></div>
+  <div class="user"><div><b id="user">…</b><span id="role"></span></div><a class="swap" id="finL" href="financeiro.html" hidden title="Abrir o Financeiro">Financeiro →</a><button class="swap" id="sair" title="Sair do sistema">Sair</button></div>
 </header>
 <main>
   <div class="period">
@@ -287,6 +287,7 @@ async function iniciar(sessao) {
   $('user').textContent = meuNome() || email; $('role').textContent = coord() ? 'Coordenação' : 'Tutoria';
   $('contaNome').textContent = (S.me.contas && S.me.contas.nome) || 'Acompanhamento de alunos ingressantes';
   $('lim').hidden = $('djb').hidden = $('eqb').hidden = !coord();
+  $('finL').hidden = !S.me.financeiro;
   if (history.replaceState && location.search) history.replaceState(null, '', location.pathname);  // tira o ?code= da barra
   const [po, pe] = await Promise.all([sb.from('polos').select('*').order('nome'), sb.from('periodos').select('*')]);
   S.polos = po.data || []; S.periodos = pe.data || [];
