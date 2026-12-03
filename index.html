@@ -297,7 +297,9 @@ async function iniciar(sessao) {
 function escolherAtual() {
   const t = hoje(), at = S.periodos.find(p => p.inicio && p.inicio <= t && t <= p.fim && p.nivel === 'grad') || S.periodos.find(p => p.inicio && p.inicio <= t && t <= p.fim);
   if (at) {S.nivel = at.nivel; S.ano = at.ano; S.mod = at.modulo; return}
-  const g = S.periodos.filter(p => p.nivel === 'grad').sort((a, b) => b.ano - a.ano || b.modulo - a.modulo)[0];
+  // sem datas: abre o módulo mais recente do ano atual (não o do ano que vem, que ainda tem poucos alunos)
+  const ano = new Date().getFullYear(), gs = S.periodos.filter(p => p.nivel === 'grad').sort((a, b) => b.ano - a.ano || b.modulo - a.modulo);
+  const g = gs.find(p => p.ano <= ano) || gs[0];
   if (g) {S.ano = g.ano; S.mod = g.modulo}
 }
 
