@@ -594,6 +594,11 @@ begin
   return query select * from v_financeiro where aluno_id = p_aluno;
 end $$;
 
+-- 1234.5 -> "1.234,50" (formato brasileiro, sem depender da configuração do servidor)
+create function reais(v numeric) returns text language sql immutable as $$
+  select translate(to_char(v, 'FM999,999,990.00'), ',.', '.,')
+$$;
+
 -- Comprovante de pagamento (é o que conta na Semana de Cobrança)
 create function registrar_comprovante(p_aluno uuid, p_valor numeric, p_pago_em date, p_quitar boolean, p_obs text, p_enviado_em timestamptz)
 returns uuid language plpgsql set search_path = public as $$
@@ -610,7 +615,7 @@ begin
   returning id into novo;
   insert into historico (conta_id, aluno_id, area, tipo, texto, por_nome, por_email)
   values (a.conta_id, p_aluno, 'financeiro', 'comprovante',
-          'comprovante recebido R$ ' || replace(to_char(p_valor, 'FM999G999G990D00'), '.', ',') || case when p_obs <> '' then ' · ' || p_obs else '' end,
+          'comprovante recebido R$ ' || reais(p_valor) || case when p_obs <> '' then ' · ' || p_obs else '' end,
           eu, auth_email());
   if p_quitar then perform salvar_financeiro(p_aluno, '{"status":"Quitado"}'); end if;
   return novo;
@@ -625,7 +630,7 @@ begin
   if not found then return false; end if;
   insert into historico (conta_id, aluno_id, area, tipo, texto, por_nome, por_email)
   values (cp.conta_id, cp.aluno_id, 'financeiro', 'comprovante',
-          'apagou comprovante R$ ' || replace(to_char(cp.valor, 'FM999G999G990D00'), '.', ','), meu_nome(cp.conta_id), auth_email());
+          'apagou comprovante R$ ' || reais(cp.valor), meu_nome(cp.conta_id), auth_email());
   return true;
 end $$;
 
